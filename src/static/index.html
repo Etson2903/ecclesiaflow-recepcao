@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ECCLESIAFLOW RECEPÇÃO - Sistema Completo</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; }
+        .container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+        header { background: white; color: #667eea; padding: 20px; text-align: center; border-radius: 10px; margin-bottom: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        header h1 { font-size: 2em; margin-bottom: 5px; }
+        header p { color: #666; }
+        .card { background: white; padding: 25px; margin: 15px 0; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .btn { padding: 12px 24px; border: none; border-radius: 6px; cursor: pointer; margin: 5px; font-size: 14px; font-weight: 600; transition: all 0.3s; }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 4px 8px rgba(0,0,0,0.2); }
+        .btn-primary { background: #667eea; color: white; }
+        .btn-success { background: #28a745; color: white; }
+        .btn-danger { background: #dc3545; color: white; }
+        .btn-secondary { background: #6c757d; color: white; }
+        .btn-warning { background: #ffc107; color: #333; }
+        input, textarea, select { width: 100%; padding: 12px; margin: 10px 0; border: 2px solid #e0e0e0; border-radius: 6px; font-size: 14px; transition: border 0.3s; }
+        input:focus, textarea:focus, select:focus { outline: none; border-color: #667eea; }
+        .tabs { display: flex; border-bottom: 3px solid #e0e0e0; margin: 20px 0; flex-wrap: wrap; }
+        .tab { padding: 12px 20px; cursor: pointer; border: none; background: none; font-size: 15px; font-weight: 600; color: #666; transition: all 0.3s; }
+        .tab:hover { color: #667eea; }
+        .tab.active { color: #667eea; border-bottom: 3px solid #667eea; margin-bottom: -3px; }
+        .item { padding: 20px; margin: 15px 0; border: 2px solid #e0e0e0; border-radius: 8px; transition: all 0.3s; }
+        .item:hover { border-color: #667eea; box-shadow: 0 2px 8px rgba(102, 126, 234, 0.2); }
+        .item.pinned { border-left: 5px solid #ffc107; background: #fffbf0; }
+        .item.pending { border-left: 5px solid #ff9800; background: #fff8f0; }
+        .item.approved { border-left: 5px solid #4caf50; background: #f0fff4; }
+        .hidden { display: none; }
+        label { display: block; margin: 15px 0 5px; font-weight: 600; color: #333; }
+        .badge { display: inline-block; padding: 4px 12px; border-radius: 12px; font-size: 12px; font-weight: 600; margin-left: 10px; }
+        .badge-demo { background: #ffc107; color: #333; }
+        .badge-active { background: #28a745; color: white; }
+        .badge-expired { background: #dc3545; color: white; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        @media (max-width: 768px) { .grid-2 { grid-template-columns: 1fr; } }
+        .alert { padding: 15px; margin: 15px 0; border-radius: 6px; font-weight: 600; }
+        .alert-success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .alert-error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .empty-state { text-align: center; padding: 40px; color: #999; }
+        .empty-state svg { width: 64px; height: 64px; margin-bottom: 15px; opacity: 0.3; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🏛️ ECCLESIAFLOW RECEPÇÃO</h1>
+        <p id="header-info">Sistema de Gestão Multi-Igreja</p>
+    </header>
+
+    <div class="container">
+        <!-- Login Screen -->
+        <div id="login-screen" class="card">
+            <h2 style="margin-bottom: 20px;">🔐 Login Multi-Igreja</h2>
+            <label>Selecione a Igreja</label>
+            <select id="tenant-select"></select>
+            <label>Usuário</label>
+            <input type="text" id="username" placeholder="Seu nome de usuário">
+            <label>Senha</label>
+            <input type="password" id="password" placeholder="Sua senha">
+            <button class="btn btn-primary" onclick="login()">Entrar</button>
+            <p id="login-message" style="color: #dc3545; margin-top: 15px; font-weight: 600;"></p>
+        </div>
+
+        <!-- Dashboard Screen -->
+        <div id="dashboard-screen" class="hidden">
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <h2>Dashboard da Igreja</h2>
+                        <p style="color: #666; margin-top: 5px;">Perfil: <strong id="user-role"></strong></p>
+                    </div>
+                    <button class="btn btn-danger" onclick="logout()">Sair</button>
+                </div>
+            </div>
+
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab('avisos')">📢 Avisos</button>
+                <button class="tab" onclick="switchTab('visitantes')">👥 Visitantes</button>
+                <button class="tab" onclick="switchTab('louvores')">🎵 Louvores</button>
+                <button class="tab" onclick="switchTab('oracao')">🙏 Oração</button>
+                <button class="tab" onclick="switchTab('config')">⚙️ Configurações</button>
+            </div>
+
+            <!-- Aba Avisos -->
+            <div id="tab-avisos">
+                <div class="card">
+                    <h3 id="form-title-avisos">➕ Novo Aviso</h3>
+                    <input type="hidden" id="edit-notice-id">
+                    <label>Título</label>
+                    <input type="text" id="notice-title" placeholder="Título do aviso">
+                    <label>Conteúdo</label>
+                    <textarea id="notice-content" rows="4" placeholder="Conteúdo do aviso"></textarea>
+                    <label style="display: flex; align-items: center; cursor: pointer;">
+                        <input type="checkbox" id="notice-pinned" style="width: auto; margin-right: 10px;"> Fixar este aviso (📌 Destaque)
+                    </label>
+                    <button class="btn btn-success" onclick="saveNotice()">Salvar Aviso</button>
+                    <button class="btn btn-secondary hidden" id="cancel-edit-notice" onclick="cancelEditNotice()">Cancelar</button>
+                </div>
+
+                <div class="card">
+                    <h3>📋 Lista de Avisos</h3>
+                    <div id="notices-list"></div>
+                </div>
+            </div>
+
+            <!-- Aba Visitantes -->
+            <div id="tab-visitantes" class="hidden">
+                <div class="card">
+                    <h3 id="form-title-visitantes">➕ Novo Visitante</h3>
+                    <input type="hidden" id="edit-visitor-id">
+                    <div class="grid-2">
+                        <div>
+                            <label>Nome *</label>
+                            <input type="text" id="visitor-name" placeholder="Nome completo">
+                        </div>
+                        <div>
+                            <label>Telefone *</label>
+                            <input type="text" id="visitor-phone" placeholder="5511987654321">
+                        </div>
+                    </div>
+                    <label>Tags (separadas por vírgula)</label>
+                    <input type="text" id="visitor-tags" placeholder="novo, jovem, visitante">
+                    <button class="btn btn-success" onclick="saveVisitor()">Salvar Visitante</button>
+                    <button class="btn btn-secondary hidden" id="cancel-edit-visitor" onclick="cancelEditVisitor()">Cancelar</button>
+                </div>
+
+                <div class="card">
+                    <h3>👥 Lista de Visitantes</h3>
+                    <div id="visitors-list"></div>
+                </div>
+            </div>
+
+            <!-- Aba Louvores -->
+            <div id="tab-louvores" class="hidden">
+                <div class="card">
+                    <h3 id="form-title-louvores">➕ Solicitar Louvor</h3>
+                    <input type="hidden" id="edit-praise-id">
+                    <div class="grid-2">
+                        <div>
+                            <label>Título do Louvor *</label>
+                            <input type="text" id="praise-title" placeholder="Nome do louvor">
+                        </div>
+                        <div>
+                            <label>Solicitante *</label>
+                            <input type="text" id="praise-requester" placeholder="Seu nome">
+                        </div>
+                    </div>
+                    <div class="grid-2">
+                        <div>
+                            <label>Tom (Key)</label>
+                            <input type="text" id="praise-key" placeholder="Ex: C, Dm, G">
+                        </div>
+                        <div>
+                            <label>BPM</label>
+                            <input type="number" id="praise-bpm" placeholder="Ex: 120">
+                        </div>
+                    </div>
+                    <label>Duração (minutos)</label>
+                    <input type="number" step="0.1" id="praise-duration" placeholder="Ex: 4.5">
+                    <button class="btn btn-success" onclick="savePraise()">Salvar Louvor</button>
+                    <button class="btn btn-secondary hidden" id="cancel-edit-praise" onclick="cancelEditPraise()">Cancelar</button>
+                </div>
+
+                <div class="card">
+                    <h3>🎵 Louvores Pendentes</h3>
+                    <div id="praises-pending-list"></div>
+                </div>
+
+                <div class="card">
+                    <h3>✅ Louvores Aprovados</h3>
+                    <div id="praises-approved-list"></div>
+                </div>
+            </div>
+
+            <!-- Aba Oração -->
+            <div id="tab-oracao" class="hidden">
+                <div class="card">
+                    <h3>➕ Novo Pedido de Oração</h3>
+                    <div class="grid-2">
+                        <div>
+                            <label>Nome (opcional)</label>
+                            <input type="text" id="prayer-name" placeholder="Seu nome">
+                        </div>
+                        <div>
+                            <label>Telefone (opcional)</label>
+                            <input type="text" id="prayer-phone" placeholder="5511987654321">
+                        </div>
+                    </div>
+                    <label>Pedido de Oração *</label>
+                    <textarea id="prayer-request" rows="4" placeholder="Descreva seu pedido de oração"></textarea>
+                    <label>Privacidade</label>
+                    <select id="prayer-privacy">
+                        <option value="private">🔒 Restrito (apenas equipe de intercessão)</option>
+                        <option value="public">🌐 Compartilhável</option>
+                    </select>
+                    <button class="btn btn-success" onclick="savePrayer()">Enviar Pedido</button>
+                </div>
+
+                <div class="card">
+                    <h3>🙏 Pedidos Recebidos</h3>
+                    <div id="prayers-list"></div>
+                </div>
+            </div>
+
+            <!-- Aba Configurações -->
+            <div id="tab-config" class="hidden">
+                <div class="card">
+                    <h3>➕ Adicionar Contato</h3>
+                    <input type="hidden" id="edit-contact-id">
+                    <div class="grid-2">
+                        <div>
+                            <label>Nome *</label>
+                            <input type="text" id="contact-name" placeholder="Nome do contato">
+                        </div>
+                        <div>
+                            <label>Telefone *</label>
+                            <input type="text" id="contact-phone" placeholder="5511987654321">
+                        </div>
+                    </div>
+                    <label>Categoria *</label>
+                    <select id="contact-category">
+                        <option value="dirigente">Dirigente</option>
+                        <option value="midia">Mídia</option>
+                        <option value="intercessao">Intercessão</option>
+                        <option value="outro">Outro</option>
+                    </select>
+                    <button class="btn btn-success" onclick="saveContact()">Salvar Contato</button>
+                    <button class="btn btn-secondary hidden" id="cancel-edit-contact" onclick="cancelEditContact()">Cancelar</button>
+                </div>
+
+                <div class="card">
+                    <h3>📞 Lista de Contatos</h3>
+                    <div id="contacts-list"></div>
+                </div>
+
+                <div class="card">
+                    <h3>💬 Mensagens Automáticas</h3>
+                    <div id="auto-messages-list"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '/api';
+        let currentTenant = null;
+        let currentUser = null;
+
+        window.onload = async () => {
+            await loadTenants();
+        };
+
+        async function loadTenants() {
+            const res = await fetch(`${API_BASE}/tenants`);
+            const tenants = await res.json();
+            const select = document.getElementById('tenant-select');
+            select.innerHTML = '<option value="">-- Selecione uma Igreja --</option>';
+            tenants.forEach(t => {
+                const badge = t.status === 'demo' ? 'DEMO' : t.status === 'active' ? 'ATIVO' : 'EXPIRADO';
+                select.innerHTML += `<option value="${t.id}">${t.name} [${badge}]</option>`;
+            });
+        }
+
+        async function login() {
+            const tenantId = document.getElementById('tenant-select').value;
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const msg = document.getElementById('login-message');
+
+            if (!tenantId || !username || !password) {
+                msg.textContent = '❌ Preencha todos os campos';
+                return;
+            }
+
+            try {
+                const res = await fetch(`${API_BASE}/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ tenant_id: tenantId, username, password })
+                });
+
+                if (!res.ok) {
+                    const error = await res.json();
+                    msg.textContent = `❌ ${error.error}`;
+                    return;
+                }
+
+                const data = await res.json();
+                currentTenant = data.tenant;
+                currentUser = data.user;
+
+                document.getElementById('login-screen').classList.add('hidden');
+                document.getElementById('dashboard-screen').classList.remove('hidden');
+                document.getElementById('header-info').textContent = `${currentTenant.name} - ${currentUser.username}`;
+                document.getElementById('user-role').textContent = currentUser.role.toUpperCase();
+
+                loadAllData();
+            } catch (error) {
+                msg.textContent = '❌ Erro ao fazer login';
+            }
+        }
+
+        function logout() {
+            currentTenant = null;
+            currentUser = null;
+            document.getElementById('login-screen').classList.remove('hidden');
+            document.getElementById('dashboard-screen').classList.add('hidden');
+            document.getElementById('header-info').textContent = 'Sistema de Gestão Multi-Igreja';
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('[id^="tab-"]').forEach(t => t.classList.add('hidden'));
+            event.target.classList.add('active');
+            document.getElementById(`tab-${tab}`).classList.remove('hidden');
+        }
+
+        function loadAllData() {
+            loadNotices();
+            loadVisitors();
+            loadPraises();
+            loadPrayers();
+            loadContacts();
+            loadAutoMessages();
+        }
+
+        // === AVISOS ===
+        async function loadNotices() {
+            const res = await fetch(`${API_BASE}/notices/${currentTenant.id}`);
+            const notices = await res.json();
+            const list = document.getElementById('notices-list');
+            list.innerHTML = '';
+
+            if (notices.length === 0) {
+                list.innerHTML = '<div class="empty-state"><p>Nenhum aviso cadastrado.</p></div>';
+                return;
+            }
+
+            notices.forEach(n => {
+                const div = document.createElement('div');
+                div.className = `item ${n.is_pinned ? 'pinned' : ''}`;
+                div.innerHTML = `
+                    <h4>${n.title} ${n.is_pinned ? '📌' : ''}</h4>
+                    <p>${n.content}</p>
+                    <small style="color: #999;">Criado em: ${new Date(n.created_at).toLocaleString()}</small><br><br>
+                    <button class="btn btn-secondary" onclick="editNotice(${n.id})">Editar</button>
+                    <button class="btn btn-danger" onclick="deleteNotice(${n.id})">Excluir</button>
+                `;
+                list.appendChild(div);
+            });
+        }
+
+        async function saveNotice() {
+            const id = document.getElementById('edit-notice-id').value;
+            const title = document.getElementById('notice-title').value;
+            const content = document.getElementById('notice-content').value;
+            const isPinned = document.getElementById('notice-pinned').checked;
+
+            if (!title || !content) {
+                alert('❌ Preencha título e conteúdo');
+                return;
+            }
+
+            const data = { tenant_id: currentTenant.id, title, content, is_pinned: isPinned };
+
+            if (id) {
+                await fetch(`${API_BASE}/notices/${currentTenant.id}/${id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+            } else {
+                await fetch(`${API_BASE}/notices`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+            }
+
+            cancelEditNotice();
+            loadNotices();
+        }
+
+        async function editNotice(id) {
+            const res = await fetch(`${API_BASE}/notices/${currentTenant.id}/${id}`);
+            const notice = await res.json();
+            document.getElementById('edit-notice-id').value = notice.id;
+            document.getElementById('notice-title').value = notice.title;
+            document.getElementById('notice-content').value = notice.content;
+            document.getElementById('notice-pinned').checked = notice.is_pinned;
+            document.getElementById('form-title-avisos').textContent = '✏️ Editar Aviso';
+            document.getElementById('cancel-edit-notice').classList.remove('hidden');
+        }
+
+        function cancelEditNotice() {
+            document.getElementById('edit-notice-id').value = '';
+            document.getElementById('notice-title').value = '';
+            document.getElementById('notice-content').value = '';
+            document.getElementById('notice-pinned').checked = false;
+            document.getElementById('form-title-avisos').textContent = '➕ Novo Aviso';
+            document.getElementById('cancel-edit-notice').classList.add('hidden');
+        }
+
+        async function deleteNotice(id) {
+            if (!confirm('Deseja realmente excluir este aviso?')) return;
+            await fetch(`${API_BASE}/notices/${currentTenant.id}/${id}`, { method: 'DELETE' });
+            loadNotices();
+        }
+
+        // === VISITANTES ===
+        async function loadVisitors() {
+            const res = await fetch(`${API_BASE}/visitors/${currentTenant.id}`);
+            const visitors = await res.json();
+            const list = document.getElementById('visitors-list');
+            list.innerHTML = '';
+
+            if (visitors.length === 0) {
+                list.innerHTML = '<div class="empty-state"><p>Nenhum visitante cadastrado.</p></div>';
+                return;
+            }
+
+            visitors.forEach(v => {
+                const div = document.createElement('div');
+                div.className = 'item';
+                div.innerHTML = `
+                    <h4>👤 ${v.name}</h4>
+                    <p>📞 Telefone: ${v.phone}</p>
+                    <p>🏷️ Tags: ${v.tags || 'Nenhuma'}</p>
+                    <small style="color: #999;">Cadastrado em: ${new Date(v.timestamp).toLocaleString()}</small><br><br>
+                    <button class="btn btn-secondary" onclick="editVisitor(${v.id})">Editar</button>
+                    <button class="btn btn-danger" onclick="deleteVisitor(${v.id})">Excluir</button>
+                    <button class="btn btn-success" onclick="sendWhatsApp('${v.phone}', '${v.name}')">💬 WhatsApp</button>
+                `;
+                list.appendChild(div);
+            });
+        }
+
+        async function saveVisitor() {
+            const id = document.getElementById('edit-visitor-id').value;
+            const name = document.getElementById('visitor-name').value;
+            const phone = document.getElementById('visitor-phone').value;
+            const tags = document.getElementById('visitor-tags').value;
+
+            if (!name || !phone) {
+                alert('❌ Preencha nome e telefone');
+                return;
+            }
+
+            const data = { tenant_id: currentTenant.id, name, phone, tags };
+
+            if (id) {
+                await fetch(`${API_BASE}/visitors/${currentTenant.id}/${id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+            } else {
+                await fetch(`${API_BASE}/visitors`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+            }
+
+            cancelEditVisitor();
+            loadVisitors();
+        }
+
+        async function editVisitor(id) {
+            const res = await fetch(`${API_BASE}/visitors/${currentTenant.id}/${id}`);
+            const visitor = await res.json();
+            document.getElementById('edit-visitor-id').value = visitor.id;
+            document.getElementById('visitor-name').value = visitor.name;
+            document.getElementById('visitor-phone').value = visitor.phone;
+            document.getElementById('visitor-tags').value = visitor.tags;
+            document.getElementById('form-title-visitantes').textContent = '✏️ Editar Visitante';
+            document.getElementById('cancel-edit-visitor').classList.remove('hidden');
+        }
+
+        function cancelEditVisitor() {
+            document.getElementById('edit-visitor-id').value = '';
+            document.getElementById('visitor-name').value = '';
+            document.getElementById('visitor-phone').value = '';
+            document.getElementById('visitor-tags').value = '';
+            document.getElementById('form-title-visitantes').textContent = '➕ Novo Visitante';
+            document.getElementById('cancel-edit-visitor').classList.add('hidden');
+        }
+
+        async function deleteVisitor(id) {
+            if (!confirm('Deseja realmente excluir este visitante?')) return;
+            await fetch(`${API_BASE}/visitors/${currentTenant.id}/${id}`, { method: 'DELETE' });
+            loadVisitors();
+        }
+
+        function sendWhatsApp(phone, name) {
+            const message = `Olá ${name}, que bom te ter conosco! Que Deus te abençoe.`;
+            window.open(`https://web.whatsapp.com/send?phone=${phone}&text=${encodeURIComponent(message)}`, '_blank');
+        }
+
+        // === LOUVORES ===
+        async function loadPraises() {
+            const resPending = await fetch(`${API_BASE}/praises/${currentTenant.id}?status=pendente`);
+            const praisesPending = await resPending.json();
+            const listPending = document.getElementById('praises-pending-list');
+            listPending.innerHTML = '';
+
+            if (praisesPending.length === 0) {
+                listPending.innerHTML = '<div class="empty-state"><p>Nenhum louvor pendente.</p></div>';
+            } else {
+                praisesPending.forEach(p => {
+                    const div = document.createElement('div');
+                    div.className = 'item pending';
+                    div.innerHTML = `
+                        <h4>🎵 ${p.title}</h4>
+                        <p>👤 Solicitante: ${p.requester}</p>
+                        <p>🎹 Tom: ${p.key || 'N/A'} | 🥁 BPM: ${p.bpm || 'N/A'} | ⏱️ Duração: ${p.duration || 'N/A'} min</p>
+                        <small style="color: #999;">Solicitado em: ${new Date(p.timestamp).toLocaleString()}</small><br><br>
+                        <button class="btn btn-success" onclick="approvePraise(${p.id})">✅ Aprovar</button>
+                        <button class="btn btn-danger" onclick="rejectPraise(${p.id})">❌ Rejeitar</button>
+                    `;
+                    listPending.appendChild(div);
+                });
+            }
+
+            const resApproved = await fetch(`${API_BASE}/praises/${currentTenant.id}?status=aprovado`);
+            const praisesApproved = await resApproved.json();
+            const listApproved = document.getElementById('praises-approved-list');
+            listApproved.innerHTML = '';
+
+            if (praisesApproved.length === 0) {
+                listApproved.innerHTML = '<div class="empty-state"><p>Nenhum louvor aprovado.</p></div>';
+            } else {
+                praisesApproved.forEach(p => {
+                    const div = document.createElement('div');
+                    div.className = 'item approved';
+                    div.innerHTML = `
+                        <h4>🎵 ${p.title}</h4>
+                        <p>👤 Solicitante: ${p.requester} | ✅ Aprovado por: ${p.approver}</p>
+                        <p>🎹 Tom: ${p.key || 'N/A'} | 🥁 BPM: ${p.bpm || 'N/A'} | ⏱️ Duração: ${p.duration || 'N/A'} min</p>
+                        <small style="color: #999;">Aprovado em: ${new Date(p.approval_timestamp).toLocaleString()}</small>
+                    `;
+                    listApproved.appendChild(div);
+                });
+            }
+        }
+
+        async function savePraise() {
+            const title = document.getElementById('praise-title').value;
+            const requester = document.getElementById('praise-requester').value;
+            const key = document.getElementById('praise-key').value;
+            const bpm = document.getElementById('praise-bpm').value;
+            const duration = document.getElementById('praise-duration').value;
+
+            if (!title || !requester) {
+                alert('❌ Preencha título e solicitante');
+                return;
+            }
+
+            const data = { 
+                tenant_id: currentTenant.id, 
+                title, 
+                requester, 
+                key: key || null, 
+                bpm: bpm ? parseInt(bpm) : null, 
+                duration: duration ? parseFloat(duration) : null 
+            };
+
+            await fetch(`${API_BASE}/praises`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+
+            document.getElementById('praise-title').value = '';
+            document.getElementById('praise-requester').value = '';
+            document.getElementById('praise-key').value = '';
+            document.getElementById('praise-bpm').value = '';
+            document.getElementById('praise-duration').value = '';
+            loadPraises();
+        }
+
+        async function approvePraise(id) {
+            await fetch(`${API_BASE}/praises/${currentTenant.id}/${id}/approve`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ approver: currentUser.username })
+            });
+            loadPraises();
+        }
+
+        async function rejectPraise(id) {
+            if (!confirm('Deseja realmente rejeitar este louvor?')) return;
+            await fetch(`${API_BASE}/praises/${currentTenant.id}/${id}/reject`, { method: 'POST' });
+            loadPraises();
+        }
+
+        function cancelEditPraise() {
+            // Implementar se necessário
+        }
+
+        // === ORAÇÕES ===
+        async function loadPrayers() {
+            const res = await fetch(`${API_BASE}/prayers/${currentTenant.id}?status=pendente`);
+            const prayers = await res.json();
+            const list = document.getElementById('prayers-list');
+            list.innerHTML = '';
+
+            if (prayers.length === 0) {
+                list.innerHTML = '<div class="empty-state"><p>Nenhum pedido de oração pendente.</p></div>';
+                return;
+            }
+
+            prayers.forEach(p => {
+                const div = document.createElement('div');
+                div.className = 'item';
+                div.innerHTML = `
+                    <h4>🙏 ${p.name || 'Anônimo'}</h4>
+                    <p>${p.request}</p>
+                    <p>📞 Telefone: ${p.phone || 'N/A'} | 🔒 Privacidade: ${p.privacy === 'private' ? 'Restrito' : 'Compartilhável'}</p>
+                    <small style="color: #999;">Recebido em: ${new Date(p.timestamp).toLocaleString()}</small><br><br>
+                    <button class="btn btn-success" onclick="markPrayerAsPrayed(${p.id})">✅ Marcar como Orado</button>
+                    <button class="btn btn-danger" onclick="deletePrayer(${p.id})">Excluir</button>
+                `;
+                list.appendChild(div);
+            });
+        }
+
+        async function savePrayer() {
+            const name = document.getElementById('prayer-name').value;
+            const phone = document.getElementById('prayer-phone').value;
+            const request = document.getElementById('prayer-request').value;
+            const privacy = document.getElementById('prayer-privacy').value;
+
+            if (!request) {
+                alert('❌ Preencha o pedido de oração');
+                return;
+            }
+
+            const data = { tenant_id: currentTenant.id, name, phone, request, privacy };
+
+            await fetch(`${API_BASE}/prayers`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+
+            document.getElementById('prayer-name').value = '';
+            document.getElementById('prayer-phone').value = '';
+            document.getElementById('prayer-request').value = '';
+            loadPrayers();
+        }
+
+        async function markPrayerAsPrayed(id) {
+            await fetch(`${API_BASE}/prayers/${currentTenant.id}/${id}/mark_prayed`, { method: 'POST' });
+            loadPrayers();
+        }
+
+        async function deletePrayer(id) {
+            if (!confirm('Deseja realmente excluir este pedido?')) return;
+            await fetch(`${API_BASE}/prayers/${currentTenant.id}/${id}`, { method: 'DELETE' });
+            loadPrayers();
+        }
+
+        // === CONTATOS ===
+        async function loadContacts() {
+            const res = await fetch(`${API_BASE}/contacts/${currentTenant.id}`);
+            const contacts = await res.json();
+            const list = document.getElementById('contacts-list');
+            list.innerHTML = '';
+
+            if (contacts.length === 0) {
+                list.innerHTML = '<div class="empty-state"><p>Nenhum contato cadastrado.</p></div>';
+                return;
+            }
+
+            const categories = { dirigente: '👔', midia: '🎬', intercessao: '🙏', outro: '📞' };
+
+            contacts.forEach(c => {
+                const div = document.createElement('div');
+                div.className = 'item';
+                div.innerHTML = `
+                    <h4>${categories[c.category]} ${c.name}</h4>
+                    <p>📞 ${c.phone} | Categoria: ${c.category}</p>
+                    <button class="btn btn-secondary" onclick="editContact(${c.id})">Editar</button>
+                    <button class="btn btn-danger" onclick="deleteContact(${c.id})">Excluir</button>
+                `;
+                list.appendChild(div);
+            });
+        }
+
+        async function saveContact() {
+            const id = document.getElementById('edit-contact-id').value;
+            const name = document.getElementById('contact-name').value;
+            const phone = document.getElementById('contact-phone').value;
+            const category = document.getElementById('contact-category').value;
+
+            if (!name || !phone || !category) {
+                alert('❌ Preencha todos os campos');
+                return;
+            }
+
+            const data = { tenant_id: currentTenant.id, name, phone, category };
+
+            if (id) {
+                await fetch(`${API_BASE}/contacts/${currentTenant.id}/${id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+            } else {
+                await fetch(`${API_BASE}/contacts`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+            }
+
+            cancelEditContact();
+            loadContacts();
+        }
+
+        async function editContact(id) {
+            const res = await fetch(`${API_BASE}/contacts/${currentTenant.id}/${id}`);
+            const contact = await res.json();
+            document.getElementById('edit-contact-id').value = contact.id;
+            document.getElementById('contact-name').value = contact.name;
+            document.getElementById('contact-phone').value = contact.phone;
+            document.getElementById('contact-category').value = contact.category;
+            document.getElementById('cancel-edit-contact').classList.remove('hidden');
+        }
+
+        function cancelEditContact() {
+            document.getElementById('edit-contact-id').value = '';
+            document.getElementById('contact-name').value = '';
+            document.getElementById('contact-phone').value = '';
+            document.getElementById('cancel-edit-contact').classList.add('hidden');
+        }
+
+        async function deleteContact(id) {
+            if (!confirm('Deseja realmente excluir este contato?')) return;
+            await fetch(`${API_BASE}/contacts/${currentTenant.id}/${id}`, { method: 'DELETE' });
+            loadContacts();
+        }
+
+        // === MENSAGENS AUTOMÁTICAS ===
+        async function loadAutoMessages() {
+            const res = await fetch(`${API_BASE}/auto_messages/${currentTenant.id}`);
+            const messages = await res.json();
+            const list = document.getElementById('auto-messages-list');
+            list.innerHTML = '';
+
+            if (messages.length === 0) {
+                list.innerHTML = '<div class="empty-state"><p>Nenhuma mensagem automática configurada.</p></div>';
+                return;
+            }
+
+            messages.forEach(m => {
+                const div = document.createElement('div');
+                div.className = 'item';
+                div.innerHTML = `
+                    <h4>💬 ${m.message_type}</h4>
+                    <p>${m.template}</p>
+                    <p>🏷️ Tags: ${m.tags || 'Nenhuma'}</p>
+                    <button class="btn btn-secondary" onclick="editAutoMessage(${m.id}, '${m.template}', '${m.tags || ''}')">Editar</button>
+                `;
+                list.appendChild(div);
+            });
+        }
+
+        async function editAutoMessage(id, template, tags) {
+            const newTemplate = prompt('Editar Template (use [NOME] para personalizar):', template);
+            if (!newTemplate) return;
+
+            const newTags = prompt('Tags (separadas por vírgula):', tags);
+
+            await fetch(`${API_BASE}/auto_messages/${currentTenant.id}/${id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ template: newTemplate, tags: newTags })
+            });
+
+            loadAutoMessages();
+        }
+    </script>
+</body>
+</html>
+
